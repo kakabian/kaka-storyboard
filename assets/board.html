@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>kaka 分镜审阅</title>
+<style>
+:root {
+  color-scheme:light;
+  --paper:#f7f6f2;
+  --ink:#1e2424;
+  --grey:#606968;
+  --line:#dedfd9;
+  --accent:#a74123;
+  --tint:#f9e9e1;
+  --mono:ui-monospace,"Cascadia Mono","SFMono-Regular","Consolas",monospace;
+  --sans:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --head:68px;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,textarea {font:inherit;color:inherit}
+button {cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;padding:0;font-size:14px}
+button:focus-visible,textarea:focus-visible {outline:3px solid #c25832;outline-offset:3px}
+button:hover {color:var(--accent)}
+button:disabled {opacity:.45;cursor:default}
+svg {display:block;flex:none}
+.icon {width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wrap {max-width:1460px;padding-inline:clamp(22px,5vw,80px);margin-inline:auto}
+.top {position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:var(--paper)}
+.top .wrap,.brand,.tools,.titlebar,.numbers,.switchbar,.switch,.prompt-title,.block-head,.dialog-head {display:flex;align-items:center}
+.top .wrap {height:calc(var(--head) - 1px);justify-content:space-between;gap:15px}
+.brand {gap:9px}
+.wordmark {font:italic 900 28px/1 Arial,sans-serif;letter-spacing:-1.6px}
+.brand-label {border-left:1px solid #c7cbc6;margin-left:9px;padding-left:17px;font-size:14px;letter-spacing:.08em;line-height:1.2;color:var(--grey)}
+.tools {gap:10px}
+.btn {min-height:38px;border-radius:7px;padding:7px 15px;line-height:1.5;border:1px solid #cdd0ca;white-space:nowrap}
+.btn:hover {background:white;border-color:#bfc3bc}
+.dark,.dark:hover {background:var(--ink);color:white;border-color:var(--ink)}
+.dark:hover {background:#3d4645}
+.titlebar {justify-content:space-between;gap:28px;padding-block:32px 30px}
+h1,h2,h3,p,dl,dd,pre {margin:0}
+h1 {font-size:clamp(27px,2.7vw,42px);font-weight:750;letter-spacing:-.025em;line-height:1.35;text-wrap:pretty;overflow-wrap:anywhere}
+.numbers {gap:clamp(16px,2.2vw,36px);flex:none}
+.numbers div {display:flex;flex-direction:column;gap:3px}
+dt,.hint {font-size:13px;color:var(--grey)}
+dd {font:600 24px/1.15 var(--mono);letter-spacing:-.035em}
+.board {display:grid;grid-template-columns:clamp(155px,15vw,206px) minmax(0,1fr);gap:clamp(20px,2.6vw,44px);align-items:start;padding-bottom:60px}
+aside {position:sticky;top:calc(var(--head) + 5px);min-width:0}
+.navtitle {font-size:14px;font-weight:600;color:var(--grey);letter-spacing:.05em;line-height:44px;border-bottom:1px solid var(--line);margin-bottom:10px}
+nav {display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - var(--head) - 88px);overflow:auto;scrollbar-width:thin;padding:3px}
+.filter {display:flex;align-items:center;justify-content:space-between;text-align:left;padding:10px 11px;gap:10px;line-height:1.5;border-radius:6px;overflow-wrap:anywhere}
+.filter .count {color:var(--grey);font-size:12px;flex:none;font-variant-numeric:tabular-nums}
+.filter:hover {background:#efeee8}
+.filter[aria-pressed="true"] {background:var(--tint);color:var(--accent);font-weight:650;box-shadow:inset 3px 0 var(--accent)}
+.filter[aria-pressed="true"] .count {color:inherit}
+.main {min-width:0}
+.switchbar {position:sticky;top:var(--head);z-index:3;justify-content:space-between;gap:10px;min-height:50px;background:var(--paper);border-bottom:1px solid #cdd0ca}
+.switch {gap:26px}
+.switch button {padding:12px 1px;margin-bottom:-1px;font-size:16px;color:var(--grey);border-bottom:3px solid transparent;white-space:nowrap}
+.switch button[aria-pressed="true"] {color:var(--ink);border-color:var(--accent);font-weight:700}
+#scope {text-align:right;overflow-wrap:anywhere}
+.sheet,.segment {border:1px solid var(--line);background:#fff;border-radius:9px;margin-top:17px;overflow:hidden}
+table {border-collapse:collapse;table-layout:fixed;width:100%;text-align:left}
+th,td {padding:17px 13px;border-bottom:1px solid #e5e6e2;vertical-align:top;overflow-wrap:anywhere}
+th {background:#efefea;color:#535c5b;font-size:13px;font-weight:600;letter-spacing:.035em;padding-block:11px}
+th:first-child,td:first-child {padding-left:21px;width:11%}
+th:nth-child(2) {width:17%}
+th:nth-child(3) {width:10%}
+th:last-child,td:last-child {padding-right:22px}
+tr:last-child td {border-bottom:0}
+tbody tr:hover {background:#fbfaf7}
+.newseg td {border-top:3px solid #e6e6de}
+.code,.range,.duration,.times {font:14px/1.8 var(--mono);font-variant-numeric:tabular-nums}
+.code {font-weight:700;color:var(--accent)}
+.range,.times {color:var(--grey)}
+.duration {font-weight:600}
+.bar {display:block;max-width:52px;height:3px;margin-top:6px;border-radius:3px;background:#ecece7;overflow:hidden}
+.bar i {display:block;height:100%;background:#b56a4e}
+.description,pre {font:15px/1.84 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.block-head,.prompt-title,.dialog-head {justify-content:space-between;gap:14px}
+.block-head {background:#efefea;padding:13px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h2 {font-size:18px;overflow-wrap:anywhere}
+.prompt {padding:18px 22px 22px}
+.prompt+.prompt {border-top:1px solid var(--line)}
+.prompt-title {margin-bottom:9px}
+h3 {font-size:14px;color:var(--accent)}
+.copy {font-size:13px;color:var(--grey);padding:3px 7px;border-radius:5px}
+.copy:hover {color:var(--accent);background:var(--tint)}
+.empty {padding-block:24px;color:var(--grey)}
+#notice {position:fixed;z-index:8;bottom:26px;left:50%;transform:translateX(-50%);padding:10px 18px;color:white;background:var(--ink);border-radius:7px;font-size:14px;box-shadow:0 6px 20px #151b1a1a}
+#notice:empty {display:none}
+dialog {max-width:min(650px,92vw);width:100%;border:0;color:var(--ink);padding:22px;border-radius:12px;box-shadow:0 15px 65px #161c2026}
+dialog::backdrop {background:#151d1c66}
+dialog p {margin-block:9px}
+textarea {font-size:16px;width:100%;height:min(390px,47vh);border:1px solid var(--line);padding:12px;border-radius:6px;resize:vertical}
+@media(max-width:1050px) {
+  .wrap {padding-inline:3vw}
+  .board {grid-template-columns:minmax(0,1fr);gap:4px}
+  aside {position:static}
+  .navtitle {display:none}
+  nav {flex-direction:row;max-height:none;padding:5px 4px 10px;gap:8px}
+  .filter {border:1px solid var(--line);flex:none;padding:7px 11px;white-space:nowrap}
+  .filter[aria-pressed="true"] {border-color:#eacdbf;box-shadow:none}
+  .titlebar {padding-block:24px 16px}
+}
+@media(max-width:760px) {
+  :root {--head:58px}
+  .wrap {padding-inline:16px}
+  .brand-label,.wide {display:none}
+  .brand {gap:6px}
+  .wordmark {font-size:24px}
+  .brand svg {width:25px}
+  .tools {gap:7px}
+  .btn {font-size:13px;gap:5px;padding:6px 10px;min-height:36px}
+  .titlebar {align-items:flex-start;flex-direction:column;gap:13px;padding:22px 0 12px}
+  .numbers {gap:17px;flex-wrap:wrap}
+  .numbers div {flex-direction:row;align-items:baseline;gap:6px}
+  dd {font-size:17px}
+  dt,.hint {font-size:12px}
+  .switch {gap:17px}
+  .switch button {font-size:15px}
+  .sheet,.segment {margin-top:12px}
+  table,tbody {display:block}
+  thead {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  tbody tr {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:6px 14px;padding:15px 16px}
+  tbody tr+tr {border-top:1px solid var(--line)}
+  tbody tr.newseg {border-top:4px solid #ecece6}
+  tbody td,tbody td:first-child,tbody td:last-child,tbody .newseg td {border:0;padding:0;width:auto}
+  .code,.range,.duration {font-size:13px}
+  .bar {display:none}
+  .description {grid-column:1/-1}
+  .prompt,.block-head {padding:14px 16px}
+  .block-head {gap:3px 15px}
+  h2 {font-size:16px}
+}
+@media print {
+  @page {margin:14mm 11mm}
+  :root {--paper:white;--head:auto}
+  body {color:#111}
+  .top,.switchbar {position:static}
+  .top .wrap,.titlebar {height:auto;padding-block:10px}
+  .tools,aside,.copy,.bar,#notice,dialog,.switch button[aria-pressed="false"] {display:none}
+  .wrap {padding:0;max-width:none}
+  .board {display:block;padding:0}
+  .titlebar {flex-direction:row;align-items:center;flex-wrap:wrap}
+  .numbers div {flex-direction:row;align-items:baseline;gap:5px}
+  h1 {font-size:19pt}
+  dd {font-size:13pt}
+  .sheet,.segment {border-radius:0;overflow:visible;break-inside:auto}
+  table {display:table}
+  thead {display:table-header-group;position:static;width:auto;height:auto;clip-path:none}
+  tbody {display:table-row-group}
+  tbody tr {display:table-row;break-inside:avoid}
+  table th,tbody tr td,tbody tr td:first-child,tbody tr td:last-child {padding:6px 8px;font-size:9pt;border-bottom:1px solid #ccc}
+  tr td.description,pre {font-size:10pt;line-height:1.6}
+  .block-head,.prompt-title {break-after:avoid}
+  .prompt,.block-head {padding:10px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#ae4625"/>
+        <path d="M7 7h5v18H7zM14 16l6-9h6l-7 9 7 9h-6z" fill="#fff8eb"/>
+      </svg>
+      <span class="wordmark">kaka</span><span class="brand-label">分镜审阅</span>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn" id="copy-all" aria-label="复制完整四列预览">
+        <svg class="icon" id="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+        <span>复制<span class="wide">完整</span>预览</span>
+      </button>
+      <button type="button" class="btn dark" id="download" aria-label="下载完整预览 Markdown 文件">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        <span>下载<span class="wide">预览</span> MD</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="titlebar">
+    <h1 id="title"></h1>
+    <dl class="numbers">
+      <div><dt>段数</dt><dd id="seg-count"></dd></div>
+      <div><dt>镜数</dt><dd id="shot-count"></dd></div>
+      <div><dt>预计总时长</dt><dd id="total"></dd></div>
+    </dl>
+  </div>
+  <div class="board">
+    <aside><p class="navtitle">按段查看</p><nav id="nav" aria-label="按段筛选"></nav></aside>
+    <div class="main" id="main">
+      <div class="switchbar" id="switchbar">
+        <div class="switch" role="group" aria-label="切换视图">
+          <button type="button" aria-pressed="true" id="overview">分镜总览</button>
+          <button type="button" aria-pressed="false" id="execution">独立执行稿</button>
+        </div>
+        <p class="hint" id="scope" aria-live="polite"></p>
+      </div>
+      <div id="content"></div>
+    </div>
+  </div>
+  <noscript>请启用浏览器脚本显示本地分镜。</noscript>
+</main>
+<div role="status" aria-live="polite" id="notice"></div>
+<dialog id="manual" aria-labelledby="manual-title">
+  <div class="dialog-head"><h2 id="manual-title">手动复制</h2><button type="button" class="btn" id="close">关闭</button></div>
+  <p class="hint">自动复制受限。按 Ctrl+C 或 ⌘C 复制，手机上长按文字选择复制。</p>
+  <textarea readonly id="manual-text" aria-label="要复制的内容" spellcheck="false"></textarea>
+</dialog>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId('data').textContent);
+const rows = data.rows || [];
+const segments = data.segments || [];
+const group = new Map();
+for (const row of rows) {
+  if (!group.has(row.seg)) group.set(row.seg, []);
+  group.get(row.seg).push(row);
+}
+for (const seg of segments) if (!group.has(seg.id)) group.set(seg.id, []);
+const seconds = n => String(Number(Number(n).toFixed(3)));
+const range = (a, b) => seconds(a) + '–' + seconds(b) + 's';
+const label = id => '第 ' + id + ' 段';
+const lengthOf = r => r.end - r.start;
+const maxLength = rows.reduce((n, row) => Math.max(n, lengthOf(row)), 0.001);
+const title = data.title || '分镜预览';
+document.title = title + ' · kaka 分镜审阅';
+byId('title').textContent = title;
+byId('total').textContent = seconds(data.total) + 's';
+byId('shot-count').textContent = rows.length;
+byId('seg-count').textContent = group.size;
+let selected = null;
+let isExecution = false;
+let timer = 0;
+const controls = new Map();
+function element(tag, cls, value) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (value != null) node.textContent = value;
+  return node;
+}
+function notify(message) {
+  clearTimeout(timer);
+  byId('notice').textContent = message;
+  timer = setTimeout(() => {byId('notice').textContent = '';}, 1900);
+}
+async function copy(value, name) {
+  try {
+    await navigator.clipboard.writeText(value);
+    notify(name + '已复制');
+  } catch {
+    const dialog = byId('manual');
+    const box = byId('manual-text');
+    byId('manual-title').textContent = '手动复制' + name;
+    box.value = value;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    box.focus();
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    box.scrollTop = 0;
+  }
+}
+byId('close').addEventListener('click', () => {
+  const dialog = byId('manual');
+  if (dialog.close) dialog.close();
+  else dialog.removeAttribute('open');
+});
+byId('copy-all').addEventListener('click', () => copy(data.markdown, '完整预览'));
+byId('download').addEventListener('click', () => {
+  const blob = new Blob([data.markdown], {type:'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const anchor = element('a');
+  const fileTitle = Array.from(title, c => '<>:"/\\|?*'.includes(c) || c.charCodeAt(0) < 32 ? '-' : c).slice(0,72).join('');
+  anchor.download = 'kaka-' + fileTitle + '-分镜预览.md';
+  anchor.href = url;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+});
+function addFilter(id, count) {
+  const btn = element('button','filter');
+  btn.type = 'button';
+  btn.append(element('span','',id === null ? '全部段落' : label(id)),element('span','count',count + ' 镜'));
+  btn.addEventListener('click', () => {selected = id; render();});
+  byId('nav').append(btn);
+  controls.set(id, btn);
+}
+function overview(list) {
+  if (!list.length) return element('p','empty','这一段暂无分镜。');
+  const sheet = element('div','sheet');
+  const table = element('table');
+  table.setAttribute('aria-label','四列分镜预览');
+  const head = table.createTHead().insertRow();
+  for (const title of ['分镜号','时间','镜长','画面重点']) {
+    const th = element('th','',title);
+    th.scope = 'col';
+    head.append(th);
+  }
+  const body = table.createTBody();
+  let previous = null;
+  for (const row of list) {
+    const tr = body.insertRow();
+    if (previous !== null && previous !== row.seg) tr.className = 'newseg';
+    previous = row.seg;
+    const id = String(row.id);
+    const shot = id.includes('/') ? id : row.seg + '/' + id;
+    const time = element('td','duration',seconds(lengthOf(row)) + 's');
+    const bar = element('span','bar');
+    bar.setAttribute('aria-hidden','true');
+    const fill = element('i');
+    fill.style.width = Math.min(100, Math.max(0, 100 * lengthOf(row) / maxLength)) + '%';
+    bar.append(fill);
+    time.append(bar);
+    tr.append(element('td','code',shot),element('td','range',range(row.start,row.end)),time,element('td','description',row.focus));
+  }
+  sheet.append(table);
+  return sheet;
+}
+function addPrompt(container, id, name, value) {
+  if (!value) return;
+  const block = element('section','prompt');
+  const top = element('div','prompt-title');
+  const btn = element('button','copy');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', '复制' + label(id) + name);
+  const icon = byId('copy-icon').cloneNode(true);
+  icon.removeAttribute('id');
+  btn.append(icon, document.createTextNode('复制' + name));
+  btn.addEventListener('click', () => copy(value, name));
+  top.append(element('h3','',name + '提示词'),btn);
+  block.append(top,element('pre','',value));
+  container.append(block);
+}
+function execution(list) {
+  const stack = document.createDocumentFragment();
+  for (const seg of list) {
+    const block = element('article','segment');
+    const header = element('div','block-head');
+    const shots = group.get(seg.id) || [];
+    header.append(element('h2','',label(seg.id)));
+    if (shots.length) header.append(element('span','times',range(shots[0].start,shots[shots.length-1].end) + ' · ' + shots.length + ' 镜'));
+    block.append(header);
+    addPrompt(block, seg.id, '首帧',seg.image);
+    addPrompt(block, seg.id, '视频',seg.video);
+    if (!seg.image && !seg.video) block.append(element('p','prompt hint','本段仅有分镜预览。'));
+    stack.append(block);
+  }
+  if (!list.length) stack.append(element('p','empty','暂无独立执行稿。'));
+  return stack;
+}
+function render() {
+  const list = selected === null ? rows : group.get(selected);
+  const prompts = selected === null ? segments : segments.filter(seg => seg.id === selected);
+  const mainTop = byId('main').getBoundingClientRect().top;
+  const headHeight = document.querySelector('.top').getBoundingClientRect().height;
+  const target = window.scrollY + mainTop - headHeight;
+  for (const [id, btn] of controls) btn.setAttribute('aria-pressed',String(selected === id));
+  byId('overview').setAttribute('aria-pressed',String(!isExecution));
+  byId('execution').setAttribute('aria-pressed',String(isExecution));
+  byId('scope').textContent = (selected === null ? '全片' : label(selected)) + ' · ' + list.length + ' 镜';
+  byId('content').replaceChildren(isExecution ? execution(prompts) : overview(list));
+  if (mainTop < headHeight) window.scrollTo(0, Math.max(0,target));
+}
+addFilter(null,rows.length);
+for (const [id, list] of group) addFilter(id,list.length);
+byId('overview').addEventListener('click', () => {isExecution = false; render();});
+if (!segments.length) byId('execution').style.display = 'none';
+byId('execution').addEventListener('click', () => {isExecution = true; render();});
+render();
+</script>
+</body>
+</html>

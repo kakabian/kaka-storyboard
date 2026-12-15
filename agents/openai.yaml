@@ -1,0 +1,4 @@
+interface:
+  display_name: "kaka 漫剧分镜导演"
+  short_description: "从剧本生成保留原声对白的文戏与打斗分镜、首帧和视频提示词"
+  default_prompt: "用 $kaka-storyboard 把这段剧本做成可独立生成的分镜提示词，保留全部原话，核对每段时长和前后接戏。"
