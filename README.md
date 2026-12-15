@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/kakabian/kaka-storyboard/releases/download/v1.0.0/kaka-storyboard-1.0.0.zip"><strong>下载技能包</strong></a>　·　
   <a href="#install">安装使用</a>　·　
+  <a href="#film">生成效果</a>　·　
   <a href="#sample">分镜实录</a>　·　
   <a href="https://github.com/kakabian/kaka-storyboard/releases/download/v1.0.0/kaka-storyboard-demo-1.0.0.zip">下载离线样稿</a>　·　
   <a href="references/board.md">校验与导出</a>
@@ -20,7 +21,28 @@
   <img src="docs/badges/test.svg" alt="32 项测试通过">
 </p>
 
-![驿站门内的分镜审阅页，按段筛选，逐镜查看时间和画面重点](docs/overview.png)
+<a id="film"></a>
+
+<p align="center">
+  <a href="https://github.com/kakabian/kaka-storyboard/releases/download/v1.0.0/kaka-storyboard-canyon-30s.mp4"><img src="docs/canyon.webp" width="800" alt="《峡谷对决》动态节选。沈听澜伸掌，水龙迎上火翼，浪头越过石桥，镜头落回陆烬身上。"></a>
+</p>
+<p align="center"><strong>《峡谷对决》</strong>　陆烬 × 沈听澜　·　AI 生成案例</p>
+<p align="center"><a href="https://github.com/kakabian/kaka-storyboard/releases/download/v1.0.0/kaka-storyboard-canyon-30s.mp4"><strong>下载 30 秒原片</strong></a>　·　<a href="https://github.com/kakabian/kaka-storyboard/releases/download/v1.0.0/kaka-storyboard-canyon-15s.mp4">下载 15 秒变体</a>　·　720p / 24 fps / 原声</p>
+
+**一滴水，怎么拍出一条天河？** 30 秒版先让陆烬在桥上占尽上风。到第 13 秒，镜头留给沈听澜摊开的手掌。等水滴升过画框，观众才从远景里看见横在山间的整条河。水火相撞后，镜头回到同一座桥上。一个人单膝落地，一个人稳稳站住，胜负已经分明。
+
+<details>
+<summary><strong>对看 15 秒版 · 四秒之内，从指尖到峡谷</strong></summary>
+
+<p align="center">
+  <a href="https://github.com/kakabian/kaka-storyboard/releases/download/v1.0.0/kaka-storyboard-canyon-15s.mp4"><img src="docs/droplet.webp" width="640" alt="15 秒版开场，水滴升空，峡谷上方出现悬河，镜头从陆烬脚边望向远处的桥。"></a>
+</p>
+
+这一版从水滴起拍。镜头沿着它的轨迹上移，等水面铺满天空，再退到陆烬脚边。近处是他的身形，远处是石桥，观众一下就能看出这条河悬得有多高。
+
+</details>
+
+两处动图均为原片静音节选，点击可下载对应的带声视频。技能负责分镜与提示词，成片由外部工具生成。下方《驿站门内》另用一场对白戏，展示可复查的完整分镜稿。
 
 <a id="sample"></a>
 
@@ -41,6 +63,8 @@
 | 03/005 | 12.6–14 秒 | 切回台面。手没有离开，封舌却从里面翘了起来。 |
 
 **3 段输入，5 个镜头，计划时长 14 秒。** 输入段决定每次提交多少内容，镜头决定观众何时换一个观察位置。一个输入段可以包含多个镜头。
+
+![驿站门内的分镜审阅页，按段筛选，逐镜查看时间和画面重点](docs/overview.png)
 
 <details>
 <summary><strong>展开查看独立执行稿与复制界面</strong></summary>
